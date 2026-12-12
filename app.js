@@ -1,10 +1,12 @@
 import express from "express";
 import userRoute from "./routes/userRoute.js";
 import tutorRoute from "./routes/tutorRoute.js";
+import categoryRoute from "./routes/categoryRoute.js";
 
 const app = express();
 
 app.use(express.json());
+app.use("/image/courses", express.static("public/courses"));
 
 app.get("/", (req, res) => {
   res.send("Hello World");
@@ -13,6 +15,8 @@ app.get("/", (req, res) => {
 app.use("/user", userRoute);
 
 app.use("/tutor", tutorRoute);
+
+app.use("/category", categoryRoute);
 
 const duplicateMessages = {
   "users.email": "Email sudah digunakan!",

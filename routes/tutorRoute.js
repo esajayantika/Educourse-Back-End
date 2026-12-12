@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { getTutor, createTutor, updateTutor } from "../services/tutorService.js";
+import { getTutor, createTutor, updateTutor, softDeleteTutor, restoreTutor } from "../services/tutorService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { validateRequired, validateOptional } from "../utils/validate.js";
 
 const router = Router();
 
@@ -22,17 +23,14 @@ router.post(
   "/",
   asyncHandler(async (req, res) => {
     const { tutor_name, tutor_position, tutor_company, tutor_experience } = req.body;
-    const errors = {};
 
     // validasi field yang wajib dikirim
-
-    const requiredFields = { tutor_name, tutor_position, tutor_company, tutor_experience };
-
-    for (const [field, value] of Object.entries(requiredFields)) {
-      if (value === undefined || typeof value !== "string" || value.trim() === "") {
-        errors[field] = `${field} tidak boleh kosong!`;
-      }
-    }
+    const errors = validateRequired({
+      tutor_name,
+      tutor_position,
+      tutor_company,
+      tutor_experience,
+    });
 
     // lempar eror ke respon jika ada
     if (Object.keys(errors).length > 0) {
@@ -44,7 +42,7 @@ router.post(
   }),
 );
 
-// edit data user
+// edit data tutor
 router.patch(
   "/:id",
   asyncHandler(async (req, res) => {
@@ -54,19 +52,15 @@ router.patch(
       return res.status(404).json({ message: "Tutor tidak ditemukan!" });
     }
 
-    // validasi field yang dikirim
     const { tutor_name, tutor_position, tutor_company, tutor_experience } = req.body;
-    const errors = {};
 
-    const requiredFields = { tutor_name, tutor_position, tutor_company, tutor_experience };
-
-    for (const [field, value] of Object.entries(requiredFields)) {
-      if (value !== undefined) {
-        if (typeof value !== "string" || value.trim() === "") {
-          errors[field] = `${field} tidak boleh kosong!`;
-        }
-      }
-    }
+    // validasi field yang dikirim (hanya dicek kalau ada)
+    const errors = validateOptional({
+      tutor_name,
+      tutor_position,
+      tutor_company,
+      tutor_experience,
+    });
 
     // lempar eror ke respon jika ada
     if (Object.keys(errors).length > 0) {
@@ -82,6 +76,35 @@ router.patch(
     });
 
     res.send(tutor);
+  }),
+);
+
+// soft delete dan restore data tutor
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    // Cek id tutor ada
+    const existing = await getTutor(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Tutor tidak ditemukan!" });
+    }
+
+    const tutor = await softDeleteTutor(req.params.id);
+    res.status(201).json({ message: "Tutor dinonaktifkan" });
+  }),
+);
+
+router.post(
+  "/restore/:id",
+  asyncHandler(async (req, res) => {
+    // Cek id tutor ada
+    const existing = await getTutor(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Tutor tidak ditemukan!" });
+    }
+
+    const tutor = await restoreTutor(req.params.id);
+    res.status(201).json({ message: "Tutor diaktifkan" });
   }),
 );
 

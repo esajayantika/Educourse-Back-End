@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getUsers, getUser, createUser, updateUser } from "../services/userService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { validateRequired, validateOptional } from "../utils/validate.js";
 
 const router = Router();
 
@@ -31,17 +32,10 @@ router.post(
   "/",
   asyncHandler(async (req, res) => {
     const { full_name, email, password, gender, phone_number } = req.body;
-    const errors = {};
 
-    // validasi field yang wajib dikirim
+    // validasi field wajib (password punya aturan sendiri di bawah)
+    const errors = validateRequired({ full_name, email, gender, phone_number });
 
-    const requiredFields = { full_name, email, gender, phone_number, password };
-
-    for (const [field, value] of Object.entries(requiredFields)) {
-      if (value === undefined || typeof value !== "string" || value.trim() === "") {
-        errors[field] = `${field} tidak boleh kosong!`;
-      }
-    }
     // validasi password harus isi dan berupa string
 
     if (password === undefined || password === "") {
@@ -72,19 +66,10 @@ router.patch(
       return res.status(404).json({ message: "User tidak ditemukan!" });
     }
 
-    // validasi field yang dikirim
     const { full_name, email, gender, phone_number, password } = req.body;
-    const errors = {};
 
-    const requiredFields = { full_name, email, gender, phone_number };
-
-    for (const [field, value] of Object.entries(requiredFields)) {
-      if (value !== undefined) {
-        if (typeof value !== "string" || value.trim() === "") {
-          errors[field] = `${field} tidak boleh kosong!`;
-        }
-      }
-    }
+    // validasi field yang dikirim (hanya dicek kalau ada)
+    const errors = validateOptional({ full_name, email, gender, phone_number });
     // hanya password berupa string yang lolos (bolean,number,aray otomatis error)
     if (password !== undefined && password !== "" && typeof password !== "string") {
       errors.password = "password tidak valid!";

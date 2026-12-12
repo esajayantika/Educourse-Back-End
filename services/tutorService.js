@@ -43,3 +43,15 @@ export async function updateTutor(id, data) {
 
   return getTutor(id);
 }
+
+// soft delete
+export async function softDeleteTutor(id) {
+  const [result] = await pool.query("UPDATE tutors SET is_active = 0 WHERE tutor_id = ?", [id]);
+  return result.affectedRows > 0;
+}
+
+// restore data
+export async function restoreTutor(id) {
+  const [result] = await pool.query("UPDATE tutors SET is_active = 1 WHERE tutor_id = ?", [id]);
+  return result.affectedRows > 0;
+}
