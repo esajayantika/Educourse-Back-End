@@ -3,6 +3,7 @@ import userRoute from "./routes/userRoute.js";
 import tutorRoute from "./routes/tutorRoute.js";
 import categoryRoute from "./routes/categoryRoute.js";
 import courseRoute from "./routes/courseRoute.js";
+import reviewRoute from "./routes/reviewRoute.js";
 
 const app = express();
 
@@ -21,9 +22,12 @@ app.use("/category", categoryRoute);
 
 app.use("/course", courseRoute);
 
+app.use("/review", reviewRoute);
+
 const duplicateMessages = {
   "users.email": "Email sudah digunakan!",
   "users.phone_number": "No. HP sudah digunakan!",
+  "reviews.unique_user_course": "Course sudah direview!",
 };
 
 app.use((err, req, res, next) => {

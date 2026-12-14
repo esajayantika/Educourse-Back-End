@@ -95,3 +95,15 @@ export async function updateCourse(id, data) {
 
   return getCourse(id);
 }
+
+// Soft delete course
+export async function softDeleteCourse(id) {
+  const [result] = await pool.query("UPDATE courses SET is_active = 0 WHERE course_id = ?", [id]);
+  return result.affectedRows > 0;
+}
+
+// restore course
+export async function restoreCourse(id) {
+  const [result] = await pool.query("UPDATE courses SET is_active = 1 WHERE course_id = ?", [id]);
+  return result.affectedRows > 0;
+}

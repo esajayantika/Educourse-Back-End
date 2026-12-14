@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional, validateRequiredNumber, validateOptionalNumber } from "../utils/validate.js";
-import { createCourse, getCategory, getCourse, updateCourse } from "../services/courseService.js";
+import { createCourse, getCategory, getCourse, updateCourse, softDeleteCourse, restoreCourse } from "../services/courseService.js";
 import { getTutor } from "../services/tutorService.js";
 
 const router = Router();
@@ -46,6 +46,9 @@ router.post(
     if (!tutorExist) {
       return res.status(404).json({ message: "Tutor tidak ditemukan!" });
     }
+    if (!tutorExist.is_active) {
+      return res.status(404).json({ message: "Tutor sudah nonaktif!" });
+    }
     if (!categoryExist) {
       return res.status(404).json({ message: "Category tidak ditemukan!" });
     }
@@ -63,6 +66,9 @@ router.patch(
     const existing = await getCourse(req.params.id);
     if (!existing) {
       return res.status(404).json({ message: "Kelas tidak ditemukan!" });
+    }
+    if (!existing.is_active) {
+      return res.status(404).json({ message: "Kelas sudah nonaktif!" });
     }
 
     const { tutor_id, category_id, course_name, course_desc, price_original, discount_amount } = req.body;
@@ -104,6 +110,9 @@ router.patch(
       if (!tutorExist) {
         return res.status(404).json({ message: "Tutor tidak ditemukan!" });
       }
+      if (!tutorExist.is_active) {
+        return res.status(404).json({ message: "Tutor sudah nonaktif!" });
+      }
     }
 
     if (categoryId !== undefined) {
@@ -125,6 +134,37 @@ router.patch(
     });
 
     res.send(course);
+  }),
+);
+
+// soft delete dan restore data course
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    // Cek id course ada
+    const existing = await getCourse(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Course tidak ditemukan!" });
+    }
+
+    const course = await softDeleteCourse(req.params.id);
+    if (!course) return res.status(404).json({ message: "Course gagal dinonaktifkan!" });
+    return res.status(200).json({ message: "Course dinonaktifkan" });
+  }),
+);
+
+router.post(
+  "/restore/:id",
+  asyncHandler(async (req, res) => {
+    // Cek id course ada
+    const existing = await getCourse(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Course tidak ditemukan!" });
+    }
+
+    const course = await restoreCourse(req.params.id);
+    if (!course) return res.status(404).json({ message: "Course gagal diaktifkan!" });
+    return res.status(200).json({ message: "Course diaktifkan" });
   }),
 );
 
