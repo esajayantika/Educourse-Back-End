@@ -45,8 +45,32 @@ export async function deleteCategory(id) {
 }
 
 // ======================================== SERVICE COURSE ====================================================
+// show list course for main menu/overview
+export async function getCourses() {
+  const [rows] = await pool.query(
+    `SELECT 
+    c.course_id, 
+    c.course_name,
+    c.course_img,
+    c.course_desc,
+    c.price_original,
+    c.discount_amount,
+    t.tutor_name,
+    t.tutor_position,
+    t.tutor_company,
+    COUNT(r.review_id) AS total_reviews,
+    AVG(r.review_score) AS average_rating
 
-// show data course
+    FROM courses c
+    LEFT JOIN tutors t ON c.tutor_id = t.tutor_id
+    LEFT JOIN reviews r ON r.course_id = c.course_id
+    GROUP BY c.course_id, t.tutor_id
+    `,
+  );
+  return rows;
+}
+
+// show data course by id
 export async function getCourse(id) {
   const [rows] = await pool.query("SELECT * FROM courses WHERE course_id = ?", [id]);
   return rows[0];

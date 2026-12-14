@@ -1,10 +1,19 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional, validateRequiredNumber, validateOptionalNumber } from "../utils/validate.js";
-import { createCourse, getCategory, getCourse, updateCourse, softDeleteCourse, restoreCourse } from "../services/courseService.js";
+import { createCourse, getCategory, getCourses, getCourse, updateCourse, softDeleteCourse, restoreCourse } from "../services/courseService.js";
 import { getTutor } from "../services/tutorService.js";
 
 const router = Router();
+
+// tampilkan list courses
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const courses = await getCourses();
+    res.send(courses);
+  }),
+);
 
 // tambah data course
 router.post(
