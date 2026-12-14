@@ -3,7 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { createReview } from "../services/reviewService.js";
 import { getUser } from "../services/userService.js";
 import { getCourse } from "../services/courseService.js";
-import { validateRequired, validateRequiredNumber, validateOptionalNumber, validateOptional } from "../utils/validate.js";
+import { validateRequiredNumber } from "../utils/validate.js";
 
 const router = Router();
 
@@ -28,7 +28,7 @@ router.post(
     const courseId = Number(course_id);
     const reviewScore = Number(review_score);
 
-    // Cek id user dan id category ada
+    // Cek id user dan id course ada
     const userExist = await getUser(userId);
     const courseExist = await getCourse(courseId);
 
