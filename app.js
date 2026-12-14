@@ -2,6 +2,7 @@ import express from "express";
 import userRoute from "./routes/userRoute.js";
 import tutorRoute from "./routes/tutorRoute.js";
 import categoryRoute from "./routes/categoryRoute.js";
+import courseRoute from "./routes/courseRoute.js";
 
 const app = express();
 
@@ -18,12 +19,19 @@ app.use("/tutor", tutorRoute);
 
 app.use("/category", categoryRoute);
 
+app.use("/course", courseRoute);
+
 const duplicateMessages = {
   "users.email": "Email sudah digunakan!",
   "users.phone_number": "No. HP sudah digunakan!",
 };
 
 app.use((err, req, res, next) => {
+  // handle body JSON yang rusak (misal salah ketik di Postman)
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Format JSON pada body tidak valid!" });
+  }
+
   // handle duplicate value untuk field unique
 
   if (err.code == "ER_DUP_ENTRY") {
