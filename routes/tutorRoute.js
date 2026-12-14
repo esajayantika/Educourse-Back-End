@@ -60,6 +60,9 @@ router.patch(
     if (!existing) {
       return res.status(404).json({ message: "Tutor tidak ditemukan!" });
     }
+    if (!existing.is_active) {
+      return res.status(404).json({ message: "Tutor sudah nonaktif!" });
+    }
 
     const { tutor_name, tutor_position, tutor_company, tutor_experience } = req.body;
 
@@ -99,7 +102,8 @@ router.delete(
     }
 
     const tutor = await softDeleteTutor(req.params.id);
-    res.status(201).json({ message: "Tutor dinonaktifkan" });
+    if (!tutor) return res.status(404).json({ message: "Tutor gagal dinonaktifkan!" });
+    return res.status(200).json({ message: "Tutor dinonaktifkan" });
   }),
 );
 
@@ -113,7 +117,8 @@ router.post(
     }
 
     const tutor = await restoreTutor(req.params.id);
-    res.status(201).json({ message: "Tutor diaktifkan" });
+    if (!tutor) return res.status(404).json({ message: "Tutor gagal diaktifkan!" });
+    return res.status(200).json({ message: "Tutor diaktifkan" });
   }),
 );
 
