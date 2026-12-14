@@ -1,9 +1,18 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired } from "../utils/validate.js";
-import { createCategory, getCategory, updateCategory, countCoursesByCategory, deleteCategory } from "../services/courseService.js";
+import { createCategory, getCategory, updateCategory, countCoursesByCategory, deleteCategory, getCategoryLookup } from "../services/courseService.js";
 
 const router = Router();
+
+// tampilkan semua category (untuk option create data course)
+router.get(
+  "/lookup",
+  asyncHandler(async (req, res) => {
+    const category = await getCategoryLookup();
+    res.send(category);
+  }),
+);
 
 // input category baru
 router.post(

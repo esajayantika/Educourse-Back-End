@@ -1,5 +1,11 @@
 import { pool } from "../database.js";
 
+// membaca isi tabel categories (untuk keperluan option create courses)
+export async function getCategoryLookup() {
+  const [rows] = await pool.query("SELECT * FROM categories");
+  return rows;
+}
+
 // membaca isi tabel categories tertentu pada database educourse
 export async function getCategory(id) {
   const [rows] = await pool.query(`SELECT * FROM categories WHERE category_id = ?`, [id]);
@@ -40,8 +46,52 @@ export async function deleteCategory(id) {
 
 // ======================================== SERVICE COURSE ====================================================
 
-// membaca isi tabel course pada database educourse, gimana caranya nampilin tutornya juga berdasarkan id tutor apakah join dulu baru di tampilin supaya respon ke FE sesuai dengan konten desain figma.
-export async function getCourses() {
-  const [rows] = await pool.query("SELECT course_name, course_img, price FROM courses");
-  return rows;
+// show data course
+export async function getCourse(id) {
+  const [rows] = await pool.query("SELECT * FROM courses WHERE course_id = ?", [id]);
+  return rows[0];
+}
+
+// tambah data courses
+export async function createCourse(tutor_id, category_id, course_name, course_desc, price_original, discount_amount) {
+  const [result] = await pool.query(
+    `
+    INSERT INTO courses (tutor_id, category_id, course_name, course_desc, price_original, discount_amount) 
+    VALUES (?, ?, ?, ?, ?, ?)`,
+    [tutor_id, category_id, course_name, course_desc, price_original, discount_amount],
+  );
+  const course_id = result.insertId;
+  //   tampilkan hasil inputan
+  return getCourse(course_id);
+}
+
+// Update data course tertentu
+export async function updateCourse(id, data) {
+  const allowFields = ["tutor_id", "category_id", "course_name", "price_original", "discount_amount"];
+  const sets = [];
+  const values = [];
+
+  // update field yang dikirim
+  for (const field of allowFields) {
+    if (data[field] !== undefined) {
+      sets.push(`${field} = ?`);
+      values.push(typeof data[field] === "string" ? data[field].trim() : data[field]);
+    }
+  }
+
+  // course_desc hanya di send kalau diisi
+  if (data.course_desc !== undefined && data.course_desc !== "") {
+    sets.push("course_desc = ?");
+    values.push(data.course_desc);
+  }
+
+  // jika tidak ada field yang diubah
+  if (sets.length === 0) {
+    return getCourse(id);
+  }
+
+  values.push(id);
+  await pool.query(`UPDATE courses SET ${sets.join(", ")} WHERE course_id = ?`, values);
+
+  return getCourse(id);
 }

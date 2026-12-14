@@ -1,9 +1,18 @@
 import { Router } from "express";
-import { getTutor, createTutor, updateTutor, softDeleteTutor, restoreTutor } from "../services/tutorService.js";
+import { getTutor, createTutor, updateTutor, softDeleteTutor, restoreTutor, getTutorLookup } from "../services/tutorService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional } from "../utils/validate.js";
 
 const router = Router();
+
+// tampilkan semua tutor (untuk option create data course)
+router.get(
+  "/lookup",
+  asyncHandler(async (req, res) => {
+    const tutor = await getTutorLookup();
+    res.send(tutor);
+  }),
+);
 
 // tampilkan tutor tertentu
 router.get(

@@ -1,5 +1,11 @@
 import { pool } from "../database.js";
 
+// membaca isi tabel tutor (untuk keperluan option create courses)
+export async function getTutorLookup() {
+  const [rows] = await pool.query("SELECT tutor_id, tutor_name FROM tutors WHERE is_active = 1");
+  return rows;
+}
+
 // membaca isi tabel tutor tertentu pada database educourse
 export async function getTutor(id) {
   const [rows] = await pool.query(`SELECT * FROM tutors WHERE tutor_id = ?`, [id]);
