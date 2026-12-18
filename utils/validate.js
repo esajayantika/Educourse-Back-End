@@ -46,7 +46,7 @@ export function validateRequiredNumber(fields, { integer = false, min = null } =
     const num = toNumber(value);
 
     if (num === null) {
-      errors[field] = `${field} harus berupa angka!`;
+      errors[field] = `${field} field harus diisi dan berupa angka!`;
     } else if (integer && !Number.isInteger(num)) {
       errors[field] = `${field} harus berupa bilangan bulat!`;
     } else if (min !== null && num < min) {
