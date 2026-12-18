@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional, validateRequiredNumber, validateOptionalNumber } from "../utils/validate.js";
-import { createCourse, getCategory, getCourses, getCourse, updateCourse, softDeleteCourse, restoreCourse } from "../services/courseService.js";
+import { createCourse, getCategory, getCourses, getDetailCourse, getCourse, updateCourse, softDeleteCourse, restoreCourse } from "../services/courseService.js";
 import { getTutor } from "../services/tutorService.js";
 
 const router = Router();
@@ -12,6 +12,19 @@ router.get(
   asyncHandler(async (req, res) => {
     const courses = await getCourses();
     res.send(courses);
+  }),
+);
+
+// tampilkan detail course
+router.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const course = await getDetailCourse(req.params.id);
+    // Cek id course ada
+    if (!course) {
+      return res.status(404).json({ message: "Course tidak ditemukan!" });
+    }
+    res.send(course);
   }),
 );
 

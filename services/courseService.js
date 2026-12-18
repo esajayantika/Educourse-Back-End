@@ -70,6 +70,39 @@ export async function getCourses() {
   return rows;
 }
 
+// ambil objek course beserta tutor yang mengajar
+const courseTutor = async (id) => {
+  const [hasil1] = await pool.query(
+    `SELECT c.*, t.* 
+  FROM courses c
+  JOIN tutors t ON c.tutor_id = t.tutor_id
+  WHERE c.course_id = ?`,
+    [id],
+  );
+  return hasil1[0];
+};
+
+// ambil list review di suatu course
+const userReview = async (id) => {
+  const [hasil2] = await pool.query(
+    `SELECT r.*, u.full_name AS reviewer_name 
+  FROM reviews r
+  JOIN users u ON r.user_id = u.user_id
+  WHERE r.course_id = ?;`,
+    [id],
+  );
+  return hasil2;
+};
+// show detail course
+export async function getDetailCourse(id) {
+  const course = await courseTutor(id);
+  // cek course ada atau tidak
+  if (!course) return null;
+
+  const reviews = await userReview(id);
+  // gabungkan keduanya
+  return { course, reviews };
+}
 // show data course by id
 export async function getCourse(id) {
   const [rows] = await pool.query("SELECT * FROM courses WHERE course_id = ?", [id]);
