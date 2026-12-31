@@ -48,15 +48,61 @@ describe("validateOptional", () => {
 
 // test validate required number
 describe("validateRequiredNumber", () => {
-    it("tolak nilai yang bukan angka", () => {
-        // Arrange
-        const fields = {price = "abc"}
-        // Act
-        const result = validateRequiredNumber(fields, {min: 0})
-        // Asserts
-        expect(result).toEqual({
-            price: "price harus berupa angka!",
-        })
-    })
-    // baru sampe sini
-})
+  it("tolak nilai yang bukan angka", () => {
+    // Arrange
+    const fields = { price: "abc" };
+    // Act
+    const result = validateRequiredNumber(fields, { min: 0 });
+    // Asserts
+    expect(result).toEqual({
+      price: "price field harus diisi dan berupa angka!",
+    });
+  });
+
+  it("tolak desimal ketika mendefinisikan bilangan bulat", () => {
+    // Arrange
+    const fields = { price: 500.5 };
+    // Act
+    const result = validateRequiredNumber(fields, { integer: true, min: 1 });
+    // Asserts
+    expect(result).toEqual({
+      price: "price harus berupa bilangan bulat!",
+    });
+  });
+
+  it("tolak angka dibawah nilai minimum", () => {
+    // Arrange
+    const fields = { price: -100 };
+    // Act
+    const result = validateRequiredNumber(fields, { integer: true, min: 0 });
+    // Asserts
+    expect(result).toEqual({
+      price: "price minimal 0!",
+    });
+  });
+});
+
+// test validate optional number
+describe("validateOptionalNumber", () => {
+  it("skip field kosong, null, atau undefined", () => {
+    // Arrange
+    const fields = {
+      discount_amount: "",
+      price_original: undefined,
+      tutor_id: null,
+    };
+    // Act
+    const result = validateOptionalNumber(fields, { min: 0 });
+    // Assert
+    expect(result).toEqual({});
+  });
+
+  it("tetap memproses dan validasi field yang dikirim", () => {
+    // Arrange
+    const fields = { discount_amount: -5 };
+    // Act
+    const result = validateOptionalNumber(fields, { min: 0 });
+    // Asserts
+    expect(result).toEqual({ discount_amount: "discount_amount minimal 0!" });
+  });
+});
