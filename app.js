@@ -4,6 +4,7 @@ import tutorRoute from "./routes/tutorRoute.js";
 import categoryRoute from "./routes/categoryRoute.js";
 import courseRoute from "./routes/courseRoute.js";
 import reviewRoute from "./routes/reviewRoute.js";
+import authRoute from "./routes/authRoute.js";
 
 const app = express();
 
@@ -15,6 +16,8 @@ app.get("/", (req, res) => {
 });
 
 app.use("/user", userRoute);
+
+app.use("/auth", authRoute);
 
 app.use("/tutor", tutorRoute);
 
