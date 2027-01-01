@@ -41,7 +41,7 @@ app.use((err, req, res, next) => {
 
   // handle duplicate value untuk field unique
 
-  if (err.code == "ER_DUP_ENTRY") {
+  if (err.code === "ER_DUP_ENTRY") {
     // ambil nama key dari: "Duplicate entry '...' for key 'users.email'"
     const match = /for key '([^']+)'/.exec(err.sqlMessage || "");
     const key = match ? match[1] : "";
