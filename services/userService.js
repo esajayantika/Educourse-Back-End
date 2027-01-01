@@ -1,5 +1,6 @@
 import { pool } from "../database.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 const saltRound = 10;
 
@@ -70,3 +71,18 @@ export async function updateUser(id, data) {
 
   return getUser(id);
 }
+
+export const getUserEmail = async (email) => {
+  const [rows] = await pool.query("SELECT * FROM users WHERE email = ?", [email]);
+  return rows[0];
+};
+
+export const loginUser = async (email, password) => {
+  const user = await getUserEmail(email);
+  if (!user) return null;
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) return null;
+
+  return jwt.sign({ id: user.user_id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+};
