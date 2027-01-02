@@ -2,12 +2,15 @@ import { Router } from "express";
 import { getTutor, createTutor, updateTutor, softDeleteTutor, restoreTutor, getTutorLookup } from "../services/tutorService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional } from "../utils/validate.js";
+import { isAdmin, verifyToken } from "../middleware/auth.js";
 
 const router = Router();
 
 // tampilkan semua tutor (untuk option create data course)
 router.get(
   "/lookup",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const tutor = await getTutorLookup();
     res.send(tutor);
@@ -17,6 +20,8 @@ router.get(
 // tampilkan tutor tertentu
 router.get(
   "/:id",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const tutor = await getTutor(req.params.id);
     // Cek id tutor ada
@@ -30,6 +35,8 @@ router.get(
 // input tutor baru
 router.post(
   "/",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const { tutor_name, tutor_position, tutor_company, tutor_experience } = req.body;
 
@@ -54,6 +61,8 @@ router.post(
 // edit data tutor
 router.patch(
   "/:id",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     // Cek id tutor ada
     const existing = await getTutor(req.params.id);
@@ -94,6 +103,8 @@ router.patch(
 // soft delete dan restore data tutor
 router.delete(
   "/:id",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     // Cek id tutor ada
     const existing = await getTutor(req.params.id);
@@ -109,6 +120,8 @@ router.delete(
 
 router.post(
   "/restore/:id",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     // Cek id tutor ada
     const existing = await getTutor(req.params.id);

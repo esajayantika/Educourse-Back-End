@@ -84,5 +84,5 @@ export const loginUser = async (email, password) => {
   const isMatch = await bcrypt.compare(password, user.password);
   if (!isMatch) return null;
 
-  return jwt.sign({ id: user.user_id }, process.env.JWT_SECRET, { expiresIn: "1d" });
+  return jwt.sign({ id: user.user_id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
