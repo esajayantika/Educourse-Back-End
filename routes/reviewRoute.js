@@ -4,6 +4,7 @@ import { createReview } from "../services/reviewService.js";
 import { getUser } from "../services/userService.js";
 import { getCourse } from "../services/courseService.js";
 import { validateRequiredNumber } from "../utils/validate.js";
+import { isAdmin, verifyToken, IsThisYou } from "../middleware/auth.js";
 
 const router = Router();
 

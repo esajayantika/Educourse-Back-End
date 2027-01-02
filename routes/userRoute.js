@@ -2,12 +2,15 @@ import { Router } from "express";
 import { getUsers, getUser, createUser, updateUser } from "../services/userService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateRequired, validateOptional } from "../utils/validate.js";
+import { isAdmin, verifyToken, IsThisYou } from "../middleware/auth.js";
 
 const router = Router();
 
 // tampilkan list user
 router.get(
   "/",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const users = await getUsers();
     res.send(users);
@@ -17,6 +20,8 @@ router.get(
 // tampilkan salah satu user
 router.get(
   "/:id",
+  verifyToken,
+  IsThisYou,
   asyncHandler(async (req, res) => {
     const user = await getUser(req.params.id);
     // Cek id user ada
@@ -30,6 +35,8 @@ router.get(
 // tambah data user
 router.post(
   "/",
+  verifyToken,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const { full_name, email, password, gender, phone_number } = req.body;
 
@@ -59,6 +66,8 @@ router.post(
 // edit data user
 router.patch(
   "/:id",
+  verifyToken,
+  IsThisYou,
   asyncHandler(async (req, res) => {
     // Cek id user ada
     const existing = await getUser(req.params.id);
